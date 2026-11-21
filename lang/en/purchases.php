@@ -44,6 +44,9 @@ return [
         'not_cancellable' => 'Only a draft can be cancelled.',
         'above_ordered' => 'More than what was ordered.',
         'below_received' => 'Less than what was already received.',
+        'payment_too_high' => 'This payment exceeds the total to pay (:due FCFA, advance included). Already paid: :paid FCFA; :remaining FCFA are left to pay.',
+        'invoice_exists' => 'An invoice is already attached to this payment.',
+        'invoice_unreadable' => 'The file could not be read: send a valid PDF, JPEG or PNG.',
         'refund_too_high' => 'A refund cannot be more than what was paid to this shop.',
     ],
 
@@ -84,6 +87,7 @@ return [
         'confirm_body' => 'A purchase order is created for each shop from the orders whose advance is paid. Check the chosen week before continuing.',
         'pending' => ':count line(s) waiting to be bought',
         'nothing_pending' => 'Everything is already in purchase orders: see the list below.',
+        'nothing_to_buy' => 'No order to buy this week: an order shows up here as soon as its advance is paid.',
         'unassigned' => ':count line(s) cannot be bought: the product has no shop',
     ],
 
@@ -102,6 +106,8 @@ return [
         'status' => 'Status',
         'expected' => 'Expected',
         'actual' => 'Received value',
+        'paid' => 'Paid',
+        'remaining' => 'Left to pay',
         'next' => 'Next step',
     ],
 
@@ -138,6 +144,8 @@ return [
         'expected_price' => 'Expected price',
         'actual_price' => 'Price paid',
         'variance' => 'Gap',
+        'net_paid' => 'Already paid',
+        'remaining_to_pay' => 'Left to pay',
         'totals' => 'Totals',
         'expected_total' => 'Expected',
         'actual_total' => 'Received value',
@@ -167,7 +175,18 @@ return [
         'choose_method' => 'Choose a method',
         'reference' => 'Reference',
         'date' => 'Date',
+        'pay_remaining' => 'All that is left',
+        'remaining_hint' => 'Left to pay: :amount',
+        'invoice' => 'Shop invoice (optional)',
+        'invoice_help' => 'PDF, JPEG or PNG, 4 MB at most. You can also add it later from the payment line.',
         'submit' => 'Record',
+    ],
+
+    'invoice' => [
+        'view' => 'Invoice',
+        'missing' => 'Invoice missing',
+        'add' => 'Add the invoice',
+        'attached' => 'Invoice added to the payment.',
     ],
 
 ];

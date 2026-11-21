@@ -55,6 +55,8 @@ class PurchaseController extends Controller
 
         $purchaseOrders = PurchaseOrder::query()
             ->with('shop:id,name', 'zone:id,name')
+            ->withSum(['payments as paid_sum' => fn (Builder $payments) => $payments->where('kind', ShopPayment::KIND_PAYMENT)], 'amount')
+            ->withSum(['payments as refunded_sum' => fn (Builder $payments) => $payments->where('kind', ShopPayment::KIND_REFUND)], 'amount')
             ->whereDate('week', $week)
             ->when($shopId !== null, fn (Builder $query) => $query->where('shop_id', $shopId))
             ->when($zoneId !== null, fn (Builder $query) => $query->where('zone_id', $zoneId))
@@ -72,6 +74,8 @@ class PurchaseController extends Controller
                 'zone' => $purchase->zone?->name,
                 'expected_total' => $purchase->expected_total,
                 'actual_total' => $purchase->actual_total,
+                'amount_due' => $purchase->amountDue(),
+                'net_paid' => (int) $purchase->getAttribute('paid_sum') - (int) $purchase->getAttribute('refunded_sum'),
             ]);
 
         $pending = OrderItem::query()
@@ -92,6 +96,7 @@ class PurchaseController extends Controller
             'shops' => Shop::query()->orderBy('name')->get(['id', 'name']),
             'pending_lines' => (clone $pending)->whereNotNull('shop_id')->count(),
             'unassigned_lines' => (clone $pending)->whereNull('shop_id')->count(),
+            'week_purchase_orders' => PurchaseOrder::query()->whereDate('week', $week)->when($zoneId !== null, fn (Builder $query) => $query->where('zone_id', $zoneId))->count(),
             'summary' => $this->weekSummary($week),
             'accounts' => $accounts->all(),
         ]);
@@ -127,7 +132,7 @@ class PurchaseController extends Controller
                 'products' => Product::query()
                     ->where('shop_id', $shop->id)
                     ->whereNull('archived_at')
-                    ->boughtAsSuch()
+                    ->whereDoesntHave('components')
                     ->with('currentPrice')
                     ->orderBy('name')
                     ->get()
@@ -188,6 +193,8 @@ class PurchaseController extends Controller
                 'sent_at' => $purchaseOrder->sent_at?->toIso8601String(),
                 'expected_total' => $purchaseOrder->expected_total,
                 'actual_total' => $purchaseOrder->actual_total,
+                'amount_due' => $purchaseOrder->amountDue(),
+                'net_paid' => $purchaseOrder->netPaid(),
                 'orders_count' => $purchaseOrder->orderItems()->distinct()->count('order_id'),
                 'items' => $purchaseOrder->items->map(fn (PurchaseOrderItem $item): array => [
                     'id' => $item->id,
@@ -210,6 +217,7 @@ class PurchaseController extends Controller
                     'reference' => $payment->reference,
                     'paid_on' => $payment->paid_on->toDateString(),
                     'payer' => $payment->payer?->name,
+                    'has_invoice' => $payment->invoice_path !== null,
                 ])->values(),
                 'can_send' => $status === PurchaseOrderStatus::Draft && Gate::allows('purchases.send'),
                 'can_cancel' => $status === PurchaseOrderStatus::Draft && Gate::allows('purchases.cancel'),

@@ -43,7 +43,7 @@ class StoreRestockPurchaseRequest extends FormRequest
             $valid = Product::query()
                 ->whereKey($ids)
                 ->where('shop_id', (int) $this->input('shop_id'))
-                ->boughtAsSuch()
+                ->whereDoesntHave('components')
                 ->count();
 
             if ($valid !== $ids->count()) {

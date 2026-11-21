@@ -29,6 +29,7 @@ export type OrderDeliveriesData = {
     remaining_kits: number;
     /** How many kits the goods available allow to deliver now (stock and goods received for the order). */
     max_kits: number;
+    short_products: string[];
     can_deliver: boolean;
     signature_required: boolean;
     /** The manager of the client: filled in by default, the person delivering can replace it. */
@@ -138,6 +139,10 @@ export default function OrderDeliveries({
                                                               'deliveries.panel.stock_over',
                                                               {
                                                                   max: delivery.max_kits,
+                                                                  products:
+                                                                      delivery.short_products.join(
+                                                                          ', ',
+                                                                      ),
                                                               },
                                                           )
                                                         : undefined)

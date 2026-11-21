@@ -296,7 +296,7 @@ return [
         'received_by' => 'Person receiving',
         'too_many' => 'Tick :max orders at most at a time.',
         'over' => 'At most :max kits.',
-        'stock_over' => 'Not enough stock: at most :max kit(s) can be delivered.',
+        'stock_over' => 'Not enough stock: at most :max kit(s) can be delivered. Missing: :products.',
         'submit' => 'Record the deliveries',
         'confirm_title' => 'Record these deliveries?',
         'confirm_body' => ':orders delivery(ies) for :kits kits will be recorded. Each delivery has its number and its trace, and a recorded delivery cannot be edited.',
@@ -484,7 +484,7 @@ return [
             'payment' => ['recorded' => 'Payment recorded', 'proof_opened' => 'Payment proof viewed', 'duplicate_refused' => 'Payment refused: reference or proof already used'],
             'profile' => ['created' => 'Profile created', 'deleted' => 'Profile deleted', 'updated' => 'Profile changed'],
             'purchase_order' => ['cancelled' => 'Purchase order cancelled', 'created' => 'Purchase order created', 'received' => 'Purchase order received', 'sent' => 'Purchase order sent'],
-            'shop_payment' => ['recorded' => 'Shop payment recorded'],
+            'shop_payment' => ['recorded' => 'Shop payment recorded', 'invoice_attached' => 'Invoice added to a shop payment', 'invoice_opened' => 'Shop payment invoice viewed'],
             'supply_plan' => ['created' => 'Automatic delivery created', 'updated' => 'Automatic delivery changed'],
             'user' => [
                 'created' => 'User created',

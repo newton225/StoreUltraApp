@@ -6,6 +6,7 @@ use App\Models\PaymentMethod;
 use App\Models\PurchaseOrder;
 use App\Models\Shop;
 use App\Models\ShopPayment;
+use App\Rules\SafeUpload;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -35,6 +36,7 @@ class StoreShopPaymentRequest extends FormRequest
             'paid_on' => ['required', 'date', 'before_or_equal:today'],
             'purchase_order_id' => ['nullable', 'integer', Rule::exists(PurchaseOrder::class, 'id')->where('shop_id', $shop->id)],
             'notes' => ['nullable', 'string', 'max:500'],
+            'invoice' => ['nullable', 'bail', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096', new SafeUpload],
         ];
     }
 }

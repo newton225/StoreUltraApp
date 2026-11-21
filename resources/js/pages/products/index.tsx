@@ -28,6 +28,9 @@ type Product = {
     archived_at: string | null;
     shop: { id: number; name: string } | null;
     current_price: { purchase_price: number; sale_price: number | null } | null;
+    /** What a unit costs to buy (the sum of its components for a manufactured product), null when unknown. */
+    purchase_cost: number | null;
+    is_manufactured: boolean;
 };
 
 type Props = {
@@ -123,6 +126,13 @@ export default function ProductsIndex({
                     </label>
                 </form>
 
+                <p className="text-sm text-muted-foreground">
+                    {t('catalog.products.count', {
+                        lines: products.data.length,
+                        total: products.total ?? products.data.length,
+                    })}
+                </p>
+
                 {products.data.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
                         {t('catalog.products.empty')}
@@ -157,10 +167,11 @@ export default function ProductsIndex({
                             <tbody>
                                 {products.data.map((product) => {
                                     const price = product.current_price;
+                                    const cost = product.purchase_cost;
                                     const margin =
-                                        price?.sale_price != null
-                                            ? price.sale_price -
-                                              price.purchase_price
+                                        price?.sale_price != null &&
+                                        cost !== null
+                                            ? price.sale_price - cost
                                             : null;
 
                                     return (
@@ -173,6 +184,16 @@ export default function ProductsIndex({
                                                 <span className="font-normal text-muted-foreground">
                                                     ({product.unit})
                                                 </span>
+                                                {product.is_manufactured && (
+                                                    <Badge
+                                                        variant="neutral"
+                                                        className="ml-2"
+                                                    >
+                                                        {t(
+                                                            'catalog.products.composed_badge',
+                                                        )}
+                                                    </Badge>
+                                                )}
                                                 {product.archived_at && (
                                                     <Badge
                                                         variant="neutral"
@@ -188,10 +209,8 @@ export default function ProductsIndex({
                                                 {product.shop?.name}
                                             </td>
                                             <td className="px-4 py-2 text-right">
-                                                {price
-                                                    ? money(
-                                                          price.purchase_price,
-                                                      )
+                                                {cost !== null
+                                                    ? money(cost)
                                                     : t(
                                                           'catalog.products.no_price',
                                                       )}

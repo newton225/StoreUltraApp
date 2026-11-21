@@ -29,6 +29,7 @@ use App\Support\BusinessSettings;
 use App\Support\DeliveryReceiver;
 use App\Support\ListSort;
 use App\Support\OrderDocumentArchive;
+use App\Support\OrderNeeds;
 use App\Support\OrderProfit;
 use App\Support\Search;
 use App\Support\WeekCalendar;
@@ -224,7 +225,7 @@ class OrderController extends Controller
                     'components' => $item->product->components->reject(fn (): bool => ! $item->product->isManufactured())->map(fn (ProductComponent $component): array => [
                         'name' => $component->component->name,
                         'unit' => $component->component->unit,
-                        'quantity' => (int) ceil($item->quantity * $component->quantity),
+                        'quantity' => OrderNeeds::wholeUnits($item->quantity * $component->quantity),
                         'from_stock' => (int) ($item->needs->firstWhere('product_id', $component->component_product_id)?->quantity_from_stock ?? 0),
                     ])->values(),
                 ])->values(),
@@ -298,6 +299,7 @@ class OrderController extends Controller
                 ])->values(),
                 'remaining_kits' => $remainingKits,
                 'max_kits' => $order->status->canBeDelivered() && $remainingKits > 0 ? app(CheckDeliveryStock::class)->maxKits($order) : 0,
+                'short_products' => $order->status->canBeDelivered() && $remainingKits > 0 ? app(CheckDeliveryStock::class)->shortProducts($order) : [],
                 'can_deliver' => $order->status->canBeDelivered() && $remainingKits > 0 && Gate::allows('orders.record_delivery'),
                 'signature_required' => (bool) $settings->get('delivery_signature_required'),
                 'default_receiver' => DeliveryReceiver::for($order->client_id),

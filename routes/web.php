@@ -120,6 +120,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('purchases/{purchaseOrder}/receive', [PurchaseController::class, 'receive'])->middleware('can:purchases.receive')->name('purchases.receive');
         Route::post('purchases/{purchaseOrder}/cancel', [PurchaseController::class, 'cancel'])->middleware('can:purchases.cancel')->name('purchases.cancel');
         Route::post('shops/{shop}/payments', [ShopPaymentController::class, 'store'])->middleware('can:purchases.pay_shop')->name('shops.payments.store');
+        Route::post('shop-payments/{shopPayment}/invoice', [ShopPaymentController::class, 'attachInvoice'])->middleware(['can:purchases.pay_shop', 'throttle:uploads'])->name('shop-payments.invoice.store');
+        Route::get('shop-payments/{shopPayment}/invoice', [ShopPaymentController::class, 'invoice'])->middleware('can:purchases.pay_shop')->name('shop-payments.invoice');
     });
 
     Route::middleware('can:manage-cash')->group(function () {

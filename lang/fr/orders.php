@@ -297,7 +297,7 @@ return [
         'received_by' => 'Personne qui reçoit',
         'too_many' => 'Cochez :max commandes au plus à la fois.',
         'over' => 'Au plus :max kits.',
-        'stock_over' => 'Stock insuffisant : au plus :max kit(s) livrables.',
+        'stock_over' => 'Stock insuffisant : au plus :max kit(s) livrables. Il manque : :products.',
         'submit' => 'Enregistrer les livraisons',
         'confirm_title' => 'Enregistrer ces livraisons ?',
         'confirm_body' => ':orders livraison(s) pour :kits kits seront enregistrées. Chaque livraison a son numéro et sa trace, et une livraison enregistrée ne se modifie pas.',
@@ -485,7 +485,7 @@ return [
             'payment' => ['recorded' => 'Paiement enregistré', 'proof_opened' => 'Preuve de paiement consultée', 'duplicate_refused' => 'Paiement refusé : référence ou preuve déjà utilisée'],
             'profile' => ['created' => 'Profil créé', 'deleted' => 'Profil supprimé', 'updated' => 'Profil modifié'],
             'purchase_order' => ['cancelled' => 'Bon de commande annulé', 'created' => 'Bon de commande créé', 'received' => 'Bon de commande reçu', 'sent' => 'Bon de commande envoyé'],
-            'shop_payment' => ['recorded' => 'Règlement de boutique enregistré'],
+            'shop_payment' => ['recorded' => 'Règlement de boutique enregistré', 'invoice_attached' => 'Facture ajoutée à un règlement de boutique', 'invoice_opened' => 'Facture de règlement de boutique consultée'],
             'supply_plan' => ['created' => 'Livraison automatique créée', 'updated' => 'Livraison automatique modifiée'],
             'user' => [
                 'created' => 'Utilisateur créé',

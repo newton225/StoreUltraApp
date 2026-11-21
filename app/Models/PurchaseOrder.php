@@ -97,6 +97,27 @@ class PurchaseOrder extends Model
     }
 
     /**
+     * What the shop is owed for this purchase order: the value really received once everything is received, the
+     * expected total before (the advance is part of it, not on top of it).
+     */
+    public function amountDue(): int
+    {
+        return (int) round($this->status === PurchaseOrderStatus::Received ? $this->actual_total : $this->expected_total);
+    }
+
+    /**
+     * What has really been paid on this purchase order: payments minus what the shop gave back.
+     */
+    public function netPaid(): int
+    {
+        return (int) $this->payments()
+            ->getQuery()
+            ->toBase()
+            ->selectRaw("coalesce(sum(case when kind = 'refund' then -amount else amount end), 0) as total")
+            ->value('total');
+    }
+
+    /**
      * The columns the list of purchase orders can be sorted by (the keys of the column headers).
      */
     public const SORTABLE = ['reference', 'shop', 'status', 'expected', 'actual'];

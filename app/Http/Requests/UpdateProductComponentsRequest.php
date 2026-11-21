@@ -19,6 +19,8 @@ class UpdateProductComponentsRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        $this->normalizePriceFields(['labor_cost', 'other_cost']);
+
         $components = $this->input('components');
 
         if (! is_array($components)) {
@@ -26,7 +28,7 @@ class UpdateProductComponentsRequest extends FormRequest
         }
 
         foreach ($components as $index => $component) {
-            $quantity = is_array($component) ? $this->normalizedPrice($component['quantity'] ?? null) : null;
+            $quantity = is_array($component) ? $this->normalizedQuantity($component['quantity'] ?? null) : null;
 
             if ($quantity !== null) {
                 $components[$index]['quantity'] = $quantity;
@@ -44,10 +46,11 @@ class UpdateProductComponentsRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'labor_cost' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
+            'other_cost' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
             'components' => ['nullable', 'array', 'max:30'],
             'components.*.component_product_id' => ['required', 'integer', 'distinct', Rule::exists(Product::class, 'id')->whereNull('archived_at')],
-            'components.*.quantity' => ['required', 'numeric', 'gt:0', 'max:100000', 'decimal:0,3'],
-            'bought_whole' => ['sometimes', 'boolean'],
+            'components.*.quantity' => ['required', 'numeric', 'gt:0', 'max:100000', 'decimal:0,6'],
         ];
     }
 

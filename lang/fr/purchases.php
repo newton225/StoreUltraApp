@@ -44,6 +44,9 @@ return [
         'not_cancellable' => 'Seul un brouillon peut être annulé.',
         'above_ordered' => 'Plus que la quantité commandée.',
         'below_received' => 'Moins que ce qui a déjà été reçu.',
+        'payment_too_high' => 'Ce paiement dépasse le total à payer (:due FCFA, avance incluse). Déjà payé : :paid FCFA ; il reste :remaining FCFA à payer.',
+        'invoice_exists' => 'Une facture est déjà jointe à ce paiement.',
+        'invoice_unreadable' => 'Le fichier n\'a pas pu être lu : envoyez un PDF, un JPEG ou un PNG valide.',
         'refund_too_high' => 'Un remboursement ne peut pas dépasser ce qui a été payé à cette boutique.',
     ],
 
@@ -84,6 +87,7 @@ return [
         'confirm_body' => 'Un bon de commande est créé pour chaque boutique à partir des commandes dont l\'avance est payée. Vérifiez la semaine choisie avant de continuer.',
         'pending' => ':count ligne(s) à acheter',
         'nothing_pending' => 'Tout est déjà dans des bons de commande : voir la liste ci-dessous.',
+        'nothing_to_buy' => 'Aucune commande à acheter cette semaine : une commande apparaît ici dès que son avance est payée.',
         'unassigned' => ':count ligne(s) ne peuvent pas être achetées : le produit n\'a pas de boutique',
     ],
 
@@ -102,6 +106,8 @@ return [
         'status' => 'Statut',
         'expected' => 'Prévu',
         'actual' => 'Valeur reçue',
+        'paid' => 'Payé',
+        'remaining' => 'Reste à payer',
         'next' => 'Prochaine étape',
     ],
 
@@ -138,6 +144,8 @@ return [
         'expected_price' => 'Prix prévu',
         'actual_price' => 'Prix payé',
         'variance' => 'Écart',
+        'net_paid' => 'Déjà payé',
+        'remaining_to_pay' => 'Reste à payer',
         'totals' => 'Totaux',
         'expected_total' => 'Prévu',
         'actual_total' => 'Valeur reçue',
@@ -167,7 +175,18 @@ return [
         'choose_method' => 'Choisir un mode',
         'reference' => 'Référence',
         'date' => 'Date',
+        'pay_remaining' => 'Tout le reste',
+        'remaining_hint' => 'Reste à payer : :amount',
+        'invoice' => 'Facture de la boutique (facultatif)',
+        'invoice_help' => 'PDF, JPEG ou PNG, 4 Mo au plus. Vous pourrez aussi l\'ajouter plus tard depuis la ligne du paiement.',
         'submit' => 'Enregistrer',
+    ],
+
+    'invoice' => [
+        'view' => 'Facture',
+        'missing' => 'Facture manquante',
+        'add' => 'Ajouter la facture',
+        'attached' => 'Facture ajoutée au paiement.',
     ],
 
 ];

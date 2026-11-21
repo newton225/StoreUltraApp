@@ -15,7 +15,6 @@ export type EditableProduct = {
     shop_id: number | null;
     pack_size: number;
     sellable: boolean;
-    bought_whole: boolean;
     archived_at: string | null;
 };
 
@@ -23,14 +22,23 @@ type Props = {
     product?: EditableProduct;
     shops: ShopOption[];
     errors: Record<string, string | undefined>;
+    /** A manufactured product is not bought itself: no shop to choose. */
+    composed?: boolean;
 };
 
-export default function ProductFields({ product, shops, errors }: Props) {
+export default function ProductFields({
+    product,
+    shops,
+    errors,
+    composed = false,
+}: Props) {
     const { t } = useTranslation();
 
     return (
         <>
-            <div className="grid gap-2 md:col-span-3">
+            <div
+                className={`grid gap-2 ${composed ? 'md:col-span-6' : 'md:col-span-3'}`}
+            >
                 <Label htmlFor="name">{t('catalog.products.form.name')}</Label>
                 <Input
                     id="name"
@@ -41,26 +49,28 @@ export default function ProductFields({ product, shops, errors }: Props) {
                 <InputError message={errors.name} />
             </div>
 
-            <div className="grid gap-2 md:col-span-3">
-                <Label htmlFor="shop_id">
-                    {t('catalog.products.form.shop')}
-                </Label>
-                <SelectField
-                    id="shop_id"
-                    searchable
-                    name="shop_id"
-                    required
-                    defaultValue={String(product?.shop_id ?? '')}
-                    options={[
-                        { value: '', label: t('catalog.none') },
-                        ...shops.map((shop) => ({
-                            value: String(shop.id),
-                            label: shop.name,
-                        })),
-                    ]}
-                />
-                <InputError message={errors.shop_id} />
-            </div>
+            {!composed && (
+                <div className="grid gap-2 md:col-span-3">
+                    <Label htmlFor="shop_id">
+                        {t('catalog.products.form.shop')}
+                    </Label>
+                    <SelectField
+                        id="shop_id"
+                        searchable
+                        name="shop_id"
+                        required
+                        defaultValue={String(product?.shop_id ?? '')}
+                        options={[
+                            { value: '', label: t('catalog.none') },
+                            ...shops.map((shop) => ({
+                                value: String(shop.id),
+                                label: shop.name,
+                            })),
+                        ]}
+                    />
+                    <InputError message={errors.shop_id} />
+                </div>
+            )}
 
             <div className="grid gap-2 md:col-span-3">
                 <Label htmlFor="unit">{t('catalog.products.form.unit')}</Label>

@@ -16,8 +16,12 @@ class ProductComponentController extends Controller
     public function update(UpdateProductComponentsRequest $request, Product $product): RedirectResponse
     {
         DB::transaction(function () use ($request, $product): void {
-            // Bought ready-made or made of its components: whether the product shows itself on the purchase order.
-            $product->update(['bought_whole' => $request->boolean('bought_whole')]);
+            // The labour only makes sense for a manufactured product.
+            $hasComponents = ! empty($request->validated('components'));
+            $product->update([
+                'labor_cost' => $hasComponents ? ($request->validated('labor_cost') ?? 0) : 0,
+                'other_cost' => $hasComponents ? ($request->validated('other_cost') ?? 0) : 0,
+            ]);
 
             // One by one, so that every removal and addition reaches the audit log.
             $product->components()->get()->each->delete();

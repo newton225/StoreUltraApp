@@ -14,6 +14,15 @@ use Illuminate\Support\Collection;
 class OrderNeeds
 {
     /**
+     * Whole units covering a fractional need (a roll of wire for about 15 bars is 0.066667 per bar). Rounded to
+     * 3 decimals first, so that 15 x 0.066667 = 1.000005 asks for one roll, not two.
+     */
+    public static function wholeUnits(int|float $needed): int
+    {
+        return (int) ceil(round($needed, 3));
+    }
+
+    /**
      * @param  EloquentCollection<int, OrderItem>  $items
      * @return Collection<int, array{order_item_id: int, product_id: int, shop_id: int|null, quantity: int, unit_price: int|float}>
      */
@@ -41,7 +50,7 @@ class OrderNeeds
                     'order_item_id' => $item->id,
                     'product_id' => $component->component_product_id,
                     'shop_id' => $component->component->shop_id,
-                    'quantity' => (int) ceil($item->quantity * $component->quantity),
+                    'quantity' => OrderNeeds::wholeUnits($item->quantity * $component->quantity),
                     'unit_price' => $component->component->currentPrice?->purchase_price ?? 0,
                 ]);
             }

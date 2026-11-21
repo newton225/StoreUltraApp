@@ -76,6 +76,8 @@ return [
         'version' => 'Version :number',
         'from' => 'from :date',
         'unit_purchase' => 'Unit purchase price',
+        'in_stock' => 'In stock',
+        'kits_possible' => 'Kits that can be made with the current stock: :count',
         'line_purchase' => 'Purchase of the line',
         'line_sale' => 'Sale of the line',
         'missing_price' => 'no price',

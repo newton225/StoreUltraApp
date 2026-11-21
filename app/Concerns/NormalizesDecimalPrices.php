@@ -26,6 +26,22 @@ trait NormalizesDecimalPrices
         $this->merge($normalised);
     }
 
+    /**
+     * A quantity may also be typed as a fraction (1/15 for one roll of wire per 15 bars): it is stored as a decimal
+     * with six digits.
+     */
+    protected function normalizedQuantity(mixed $value): ?string
+    {
+        if (is_string($value) && preg_match('/^\s*(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)\s*$/', $value, $parts) === 1) {
+            $numerator = (float) str_replace(',', '.', $parts[1]);
+            $denominator = (float) str_replace(',', '.', $parts[2]);
+
+            return $denominator > 0 ? rtrim(rtrim(number_format($numerator / $denominator, 6, '.', ''), '0'), '.') : null;
+        }
+
+        return $this->normalizedPrice($value);
+    }
+
     protected function normalizedPrice(mixed $value): ?string
     {
         if (! is_string($value) && ! is_int($value) && ! is_float($value)) {

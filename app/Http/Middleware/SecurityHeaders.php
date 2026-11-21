@@ -27,6 +27,7 @@ class SecurityHeaders
         'documents.download',
         'expenses.proof',
         'payments.proof',
+        'shop-payments.invoice',
         'exports.show',
         'invitation.show',
         'list-exports.show',

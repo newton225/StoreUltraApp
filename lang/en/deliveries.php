@@ -44,7 +44,7 @@ return [
     ],
 
     'panel' => [
-        'stock_over' => 'Not enough stock: at most :max kit(s) can be delivered with the goods available.',
+        'stock_over' => 'Not enough stock: at most :max kit(s) can be delivered with the goods available. Missing: :products.',
         'kits_help' => 'Number of kits handed over this time. A delivery can be partial: the rest is delivered later.',
         'collect_amount_help' => 'The balance is what the client pays at delivery: the sale price minus the advance already paid.',
         'title' => 'Deliveries',

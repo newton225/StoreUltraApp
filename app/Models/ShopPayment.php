@@ -22,8 +22,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon $paid_on
  * @property int|null $paid_by
  * @property string|null $notes
+ * @property string|null $invoice_path The invoice the shop gave for the payment (private file).
  */
-#[Fillable(['shop_id', 'purchase_order_id', 'kind', 'amount', 'payment_method_id', 'reference', 'paid_on', 'paid_by', 'notes'])]
+#[Fillable(['shop_id', 'purchase_order_id', 'kind', 'amount', 'payment_method_id', 'reference', 'paid_on', 'paid_by', 'notes', 'invoice_path'])]
 class ShopPayment extends Model
 {
     /** @use HasFactory<ShopPaymentFactory> */
@@ -34,11 +35,13 @@ class ShopPayment extends Model
     public const KIND_REFUND = 'refund';
 
     /**
-     * A payment to a shop is never modified or removed once recorded.
+     * A payment to a shop is never modified or removed once recorded (but for the invoice, added once).
      */
     protected static function booted(): void
     {
-        static::updating(fn (): bool => false);
+        // Only the invoice can be added afterwards, and only once.
+        static::updating(fn (ShopPayment $payment): bool => array_keys($payment->getDirty()) === ['invoice_path']
+            && $payment->getOriginal('invoice_path') === null);
         static::deleting(fn (): bool => false);
     }
 

@@ -9,10 +9,12 @@ use App\Models\Client;
 use App\Models\Kit;
 use App\Models\KitVersion;
 use App\Models\Product;
+use App\Models\ProductStock;
 use App\Support\BusinessSettings;
 use App\Support\KitPricing;
 use App\Support\KitSummary;
 use App\Support\ProductPricing;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -109,11 +111,40 @@ class KitController extends Controller
                 'summary' => $this->summary($pricing->summary($version), $seesCosts),
             ])->values(),
             'currentVersionId' => $kit->currentVersion()->value('kit_versions.id'),
+            'stock' => $this->availableStock($kit),
             'products' => $this->products(),
             'kitsPerClient' => $settings->get('kits_per_client'),
             'clientCap' => $this->clientsToPlanFor($settings),
             'today' => today()->toDateString(),
         ]);
+    }
+
+    /**
+     * The units available right now of each product of the kit, for every version: what is in stock for a product
+     * bought as it is, what the stock of its components can still make for a manufactured one. Read at each call, so
+     * the screen can refresh it.
+     *
+     * @return array<int, int> units available by product id
+     */
+    private function availableStock(Kit $kit): array
+    {
+        $products = $kit->versions->flatMap(fn (KitVersion $version) => $version->items->pluck('product'))->unique('id');
+        (new EloquentCollection($products->all()))->load('components');
+
+        $componentIds = $products->flatMap(fn (Product $product) => $product->components->pluck('component_product_id'));
+        $onHand = ProductStock::query()
+            ->whereIn('product_id', $products->pluck('id')->merge($componentIds)->unique())
+            ->pluck('quantity_on_hand', 'product_id');
+
+        return $products->mapWithKeys(function (Product $product) use ($onHand): array {
+            if (! $product->isManufactured()) {
+                return [$product->id => (int) ($onHand[$product->id] ?? 0)];
+            }
+
+            $makeable = $product->components->map(fn ($component): int => (int) floor(round((float) ($onHand[$component->component_product_id] ?? 0) / max(0.000001, (float) $component->quantity), 3)));
+
+            return [$product->id => (int) $makeable->min()];
+        })->all();
     }
 
     /**

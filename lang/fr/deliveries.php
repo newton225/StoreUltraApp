@@ -44,7 +44,7 @@ return [
     ],
 
     'panel' => [
-        'stock_over' => 'Stock insuffisant : au plus :max kit(s) peuvent être livrés avec les marchandises disponibles.',
+        'stock_over' => 'Stock insuffisant : au plus :max kit(s) peuvent être livrés avec les marchandises disponibles. Il manque : :products.',
         'kits_help' => 'Nombre de kits remis cette fois. Une livraison peut être partielle : le reste se livre plus tard.',
         'collect_amount_help' => 'Le relicat est le solde que le client paie à la livraison : le prix de vente moins l’avance déjà versée.',
         'title' => 'Livraisons',

@@ -6,7 +6,8 @@ use App\Models\Product;
 
 /**
  * What a unit of a product costs to buy today. A product bought as it is costs its current purchase price;
- * a manufactured product costs the sum of its components (quantity x current purchase price of each).
+ * a manufactured product costs the sum of its components (quantity x current purchase price of each) plus its
+ * labour and other costs.
  */
 class ProductPricing
 {
@@ -21,7 +22,7 @@ class ProductPricing
             return $product->currentPrice?->purchase_price;
         }
 
-        $total = 0.0;
+        $total = (float) $product->labor_cost + (float) $product->other_cost;
 
         foreach ($product->components as $component) {
             $price = $component->component->currentPrice?->purchase_price;

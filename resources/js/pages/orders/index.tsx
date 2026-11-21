@@ -98,6 +98,7 @@ type Props = {
             reference: string | null;
             remaining: number;
             max_kits: number;
+            short_products: string[];
             receiver: string | null;
         }[];
     }[];

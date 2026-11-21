@@ -5,6 +5,7 @@ namespace App\Actions\Stock;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemNeed;
+use App\Models\Product;
 use App\Models\ProductStock;
 use App\Models\User;
 use App\Support\OrderNeeds;
@@ -63,30 +64,60 @@ class CheckDeliveryStock
      */
     public function maxKits(Order $order): int
     {
+        return $this->limits($order)['max'];
+    }
+
+    /**
+     * The products that stop one more kit from being delivered (empty when everything left can be delivered).
+     *
+     * @return list<string>
+     */
+    public function shortProducts(Order $order): array
+    {
+        return $this->limits($order)['short'];
+    }
+
+    /**
+     * @return array{max: int, short: list<string>}
+     */
+    private function limits(Order $order): array
+    {
         $remaining = $order->remainingKits();
         $items = $this->items($order);
         $covered = [];
 
-        foreach (OrderItemNeed::query()->whereIn('order_item_id', $items->pluck('id'))->whereNull('released_at')->get() as $need) {
-            $covered[] = ['quantity' => $need->quantity, 'covered' => $need->quantity_from_stock + $need->quantity_purchased];
+        foreach (OrderItemNeed::query()->whereIn('order_item_id', $items->pluck('id'))->whereNull('released_at')->with('product:id,name')->get() as $need) {
+            $covered[] = ['product' => $need->product->name, 'quantity' => $need->quantity, 'covered' => $need->quantity_from_stock + $need->quantity_purchased];
         }
 
         $free = [];
+        $unprepared = $this->needs->forItems($this->unprepared($items))->sortBy('order_item_id');
+        $names = Product::query()->whereIn('id', $unprepared->pluck('product_id'))->pluck('name', 'id');
 
-        foreach ($this->needs->forItems($this->unprepared($items))->sortBy('order_item_id') as $need) {
+        foreach ($unprepared as $need) {
             $free[$need['product_id']] ??= ProductStock::query()->where('product_id', $need['product_id'])->value('quantity_on_hand') ?? 0;
             $take = min($free[$need['product_id']], $need['quantity']);
             $free[$need['product_id']] -= $take;
-            $covered[] = ['quantity' => $need['quantity'], 'covered' => $take];
+            $covered[] = ['product' => (string) $names->get($need['product_id']), 'quantity' => $need['quantity'], 'covered' => $take];
         }
 
+        $isShort = fn (array $need, int $kits): bool => $this->required($need['quantity'], $order, $kits) > $need['covered'];
+        $max = 0;
+
         for ($kits = $remaining; $kits >= 1; $kits--) {
-            if (collect($covered)->every(fn (array $need): bool => $this->required($need['quantity'], $order, $kits) <= $need['covered'])) {
-                return $kits;
+            if (! collect($covered)->contains(fn (array $need): bool => $isShort($need, $kits))) {
+                $max = $kits;
+
+                break;
             }
         }
 
-        return 0;
+        $next = min($remaining, $max + 1);
+        $short = $max >= $remaining || $next < 1
+            ? []
+            : collect($covered)->filter(fn (array $need): bool => $isShort($need, $next))->pluck('product')->unique()->values()->all();
+
+        return ['max' => $max, 'short' => $short];
     }
 
     /**

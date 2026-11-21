@@ -1,4 +1,4 @@
-import { Form, Head, Link, setLayoutProps } from '@inertiajs/react';
+import { Form, Head, Link, setLayoutProps, usePoll } from '@inertiajs/react';
 import { Copy } from 'lucide-react';
 import {
     create,
@@ -44,6 +44,8 @@ type Props = {
     kit: { id: number; name_fr: string; name_en: string; active: boolean };
     versions: Version[];
     currentVersionId: number | null;
+    /** Units available right now by product id (refreshed every few seconds). */
+    stock: Record<string, number>;
     products: ProductOption[];
     kitsPerClient: number;
     clientCap: number;
@@ -55,6 +57,7 @@ export default function ShowKit({
     kit,
     versions,
     currentVersionId,
+    stock,
     products,
     kitsPerClient,
     clientCap,
@@ -63,6 +66,24 @@ export default function ShowKit({
 }: Props) {
     const { t } = useTranslation();
     const { money, date } = useFormat();
+
+    // The stock moves with every purchase and delivery: it is read again every 15 seconds while the page is open.
+    usePoll(15000, { only: ['stock'] });
+
+    const availableOf = (productId: number): number => stock[productId] ?? 0;
+    const kitsPossible = (items: Item[]): number =>
+        items.length === 0
+            ? 0
+            : Math.min(
+                  ...items.map((item) =>
+                      item.quantity_per_kit > 0
+                          ? Math.floor(
+                                availableOf(item.product_id) /
+                                    item.quantity_per_kit,
+                            )
+                          : 0,
+                  ),
+              );
 
     setLayoutProps({
         breadcrumbs: [
@@ -240,6 +261,9 @@ export default function ShowKit({
                                                 </th>
                                             )}
                                             <th className="px-4 py-2 text-right font-medium">
+                                                {t('kits.show.in_stock')}
+                                            </th>
+                                            <th className="px-4 py-2 text-right font-medium">
                                                 {t('kits.show.line_sale')}
                                             </th>
                                         </tr>
@@ -269,6 +293,14 @@ export default function ShowKit({
                                                               )}
                                                     </td>
                                                 )}
+                                                <td
+                                                    className={`px-4 py-2 text-right ${availableOf(item.product_id) < item.quantity_per_kit ? 'text-destructive' : ''}`}
+                                                >
+                                                    {availableOf(
+                                                        item.product_id,
+                                                    )}{' '}
+                                                    {item.unit}
+                                                </td>
                                                 <td className="px-4 py-2 text-right">
                                                     {item.sale_price_per_kit !==
                                                     null
@@ -282,6 +314,12 @@ export default function ShowKit({
                                     </tbody>
                                 </table>
                             </div>
+
+                            <p className="text-sm font-medium">
+                                {t('kits.show.kits_possible', {
+                                    count: kitsPossible(version.items),
+                                })}
+                            </p>
 
                             <p className="text-sm text-muted-foreground">
                                 {seesCosts && (

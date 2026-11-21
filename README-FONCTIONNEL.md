@@ -26,29 +26,29 @@ L'application doit :
 
 ## 2. Principes directeurs
 
-| Principe | Conséquence |
-| --- | --- |
-| **Tout est paramétrable** | Montant de l'avance, rythme (hebdomadaire par défaut), kits par client, plafond de clients, zones, modes de paiement, types de frais, préfixes de numérotation : réglables sans développement. |
-| **Les prix changent** | Un produit garde l'**historique** de ses prix. Une commande **fige** les prix du moment : modifier un prix ne change jamais une commande passée. |
-| **Un produit s'enregistre librement** | Il n'existe aucun produit « réservé » ; le produit 13 du classeur (à compléter) se crée comme les autres. |
-| **Les clients n'ont pas d'accès** | Le personnel les enregistre au moyen d'un **formulaire client**. |
-| **Traçabilité** | Qui a fait quoi, quand, sur quel objet, est conservé et consultable. |
-| **Deux langues, deux thèmes** | Français et anglais, thème clair, sombre ou système, au choix de chaque utilisateur (`playbook/06`, I18N-13 et UI-67). |
-| **Monnaie** | FCFA. Totaux et paiements en entiers ; les prix unitaires (produits, kits, bons d'achat) acceptent une virgule et sont conservés tels que saisis, les totaux calculés étant arrondis au FCFA. |
+| Principe                              | Conséquence                                                                                                                                                                                    |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tout est paramétrable**             | Montant de l'avance, rythme (hebdomadaire par défaut), kits par client, plafond de clients, zones, modes de paiement, types de frais, préfixes de numérotation : réglables sans développement. |
+| **Les prix changent**                 | Un produit garde l'**historique** de ses prix. Une commande **fige** les prix du moment : modifier un prix ne change jamais une commande passée.                                               |
+| **Un produit s'enregistre librement** | Il n'existe aucun produit « réservé » ; le produit 13 du classeur (à compléter) se crée comme les autres.                                                                                      |
+| **Les clients n'ont pas d'accès**     | Le personnel les enregistre au moyen d'un **formulaire client**.                                                                                                                               |
+| **Traçabilité**                       | Qui a fait quoi, quand, sur quel objet, est conservé et consultable.                                                                                                                           |
+| **Deux langues, deux thèmes**         | Français et anglais, thème clair, sombre ou système, au choix de chaque utilisateur (`playbook/06`, I18N-13 et UI-67).                                                                         |
+| **Monnaie**                           | FCFA. Totaux et paiements en entiers ; les prix unitaires (produits, kits, bons d'achat) acceptent une virgule et sont conservés tels que saisis, les totaux calculés étant arrondis au FCFA.  |
 
 ## 3. Acteurs et droits
 
 Les clients ne sont **pas** des utilisateurs. Trois profils d'utilisateurs sont proposés **(à confirmer)** :
 
-| Profil | Rôle | Droits principaux |
-| --- | --- | --- |
-| **Responsable** | Le propriétaire | Tout : paramètres, utilisateurs, prix, achats, bénéfices, suppression, documents administratifs |
-| **Employé** | Personnel de bureau | Clients, commandes, achats, documents, encaissements, boutiques, produits et prix ; pas les paramètres, les sous-préfectures ni la gestion des utilisateurs ; ne voit pas les bénéfices par défaut |
-| **Agent de terrain** | Affecté à une ou plusieurs sous-préfectures | Voit **uniquement** les clients et livraisons de ses sous-préfectures ; enregistre un client, un encaissement, une livraison et une signature ; ne voit ni les prix d'achat ni les bénéfices |
+| Profil               | Rôle                                        | Droits principaux                                                                                                                                                                                  |
+| -------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Responsable**      | Le propriétaire                             | Tout : paramètres, utilisateurs, prix, achats, bénéfices, suppression, documents administratifs                                                                                                    |
+| **Employé**          | Personnel de bureau                         | Clients, commandes, achats, documents, encaissements, boutiques, produits et prix ; pas les paramètres, les sous-préfectures ni la gestion des utilisateurs ; ne voit pas les bénéfices par défaut |
+| **Agent de terrain** | Affecté à une ou plusieurs sous-préfectures | Voit **uniquement** les clients et livraisons de ses sous-préfectures ; enregistre un client, un encaissement, une livraison et une signature ; ne voit ni les prix d'achat ni les bénéfices       |
 
 Règles :
 
-- Ces trois profils sont des **profils système** : ils ne se modifient, ne se renomment et ne se suppriment pas. Pour un profil sur mesure, le responsable en **crée un nouveau** (de zéro ou « à partir de » un existant) dans *Profils*, en cochant les droits parmi une liste fermée (gérer les clients, les commandes, les achats, les frais, le catalogue, voir les bénéfices) et en le limitant ou non aux sous-préfectures affectées. Un profil sur mesure se modifie ; il ne se supprime que si plus personne ne l'utilise. La gestion des utilisateurs, des profils et des paramètres reste toujours réservée au responsable. Les droits se règlent à deux niveaux : le **menu** (ce qui s'ouvre : clients, commandes, livraisons, paiements, documents, achats, frais, caisse, catalogue, bénéfices) et les **actions** de chaque menu (par exemple, pour les commandes : créer, encaisser, enregistrer les livraisons, faire avancer, valider les étapes critiques, annuler, générer les documents…). Les menus **Livraisons**, **Paiements** (paiements et avances en retard) et **Documents** ouvrent chacun leur liste et ont une action d'export ; émettre, encaisser ou livrer reste réglé par les actions du menu Commandes. Le menu **Clients** a ses actions : créer, modifier, changer le statut, exporter ; un profil limité aux zones ne voit que les clients de ses zones, et les commandes restent visibles sur la même règle sans ce menu. **Création d'un compte : le responsable ne choisit pas le mot de passe.** Il saisit le nom, l'adresse e-mail et le profil ; la personne reçoit un e-mail avec un lien à usage unique, valable 48 heures, où elle choisit elle-même son mot de passe (aucune autre personne ne le connaît). Tant qu'elle ne l'a pas fait, le compte ne peut pas se connecter et la liste affiche « Invitation en attente ». Depuis la fiche de l'utilisateur, le responsable peut renvoyer l'e-mail (un nouveau lien remplace l'ancien, utile aussi en cas d'oubli) ou, si le courrier ne part pas, **afficher le lien** pour le transmettre lui-même ; cet affichage est écrit au journal d'audit. Les comptes existants avant cette règle sont considérés comme ayant déjà un mot de passe. Cocher un menu donne toutes ses actions, que l'on décoche une à une ; le tableau « Droits par profil » permet de régler chaque case sur place. Le serveur refuse toute action non accordée, même si le bouton était visible.
+- Ces trois profils sont des **profils système** : ils ne se modifient, ne se renomment et ne se suppriment pas. Pour un profil sur mesure, le responsable en **crée un nouveau** (de zéro ou « à partir de » un existant) dans _Profils_, en cochant les droits parmi une liste fermée (gérer les clients, les commandes, les achats, les frais, le catalogue, voir les bénéfices) et en le limitant ou non aux sous-préfectures affectées. Un profil sur mesure se modifie ; il ne se supprime que si plus personne ne l'utilise. La gestion des utilisateurs, des profils et des paramètres reste toujours réservée au responsable. Les droits se règlent à deux niveaux : le **menu** (ce qui s'ouvre : clients, commandes, livraisons, paiements, documents, achats, frais, caisse, catalogue, bénéfices) et les **actions** de chaque menu (par exemple, pour les commandes : créer, encaisser, enregistrer les livraisons, faire avancer, valider les étapes critiques, annuler, générer les documents…). Les menus **Livraisons**, **Paiements** (paiements et avances en retard) et **Documents** ouvrent chacun leur liste et ont une action d'export ; émettre, encaisser ou livrer reste réglé par les actions du menu Commandes. Le menu **Clients** a ses actions : créer, modifier, changer le statut, exporter ; un profil limité aux zones ne voit que les clients de ses zones, et les commandes restent visibles sur la même règle sans ce menu. **Création d'un compte : le responsable ne choisit pas le mot de passe.** Il saisit le nom, l'adresse e-mail et le profil ; la personne reçoit un e-mail avec un lien à usage unique, valable 48 heures, où elle choisit elle-même son mot de passe (aucune autre personne ne le connaît). Tant qu'elle ne l'a pas fait, le compte ne peut pas se connecter et la liste affiche « Invitation en attente ». Depuis la fiche de l'utilisateur, le responsable peut renvoyer l'e-mail (un nouveau lien remplace l'ancien, utile aussi en cas d'oubli) ou, si le courrier ne part pas, **afficher le lien** pour le transmettre lui-même ; cet affichage est écrit au journal d'audit. Les comptes existants avant cette règle sont considérés comme ayant déjà un mot de passe. Cocher un menu donne toutes ses actions, que l'on décoche une à une ; le tableau « Droits par profil » permet de régler chaque case sur place. Le serveur refuse toute action non accordée, même si le bouton était visible.
 - Les comptes sont **créés par le responsable**. L'inscription publique du kit de démarrage est désactivée.
 - La double authentification et les clés d'accès déjà présentes sont conservées.
 - Une permission se vérifie **côté serveur** à chaque action, jamais seulement en masquant un bouton.
@@ -77,28 +77,28 @@ défaut). Le rythme (hebdomadaire par défaut) et le nombre de kits sont des par
    début, date de fin ou nombre de cycles.
 3. **Créer la commande de la semaine** : elle est **générée automatiquement** à partir de la livraison automatique
    (ou créée à la main pour un cas particulier). Les prix sont figés à ce moment.
-3. **Émettre la proforma** (devis) au client, avec le prix de vente, l'avance demandée et le relicat.
-4. **Encaisser l'avance** (200 000 FCFA par défaut) **avant** la livraison : le montant, la date, le mode de
+4. **Émettre la proforma** (devis) au client, avec le prix de vente, l'avance demandée et le relicat.
+5. **Encaisser l'avance** (200 000 FCFA par défaut) **avant** la livraison : le montant, la date, le mode de
    paiement et l'agent sont enregistrés et un **reçu** est émis. Sans avance, la commande ne passe pas à l'achat.
-5. **Passer commande aux boutiques** : un bon de commande par boutique regroupe les produits de toutes les
+6. **Passer commande aux boutiques** : un bon de commande par boutique regroupe les produits de toutes les
    commandes de la semaine.
-6. **Réceptionner** les produits achetés et enregistrer ce qui a été payé aux boutiques.
-7. **Livrer** : l'agent remet les kits, encaisse le **relicat**, le client **signe** le bon de livraison.
-8. **Émettre la facture** de la livraison (voir chapitre 6 pour le lien avec la facture normalisée électronique).
-9. **Clôturer** : le bénéfice réel de la commande est calculé avec les frais de logistique.
-10. **En fin de période** (mensuelle par défaut) : éditer le **bordereau**, qui liste les factures de la période.
+7. **Réceptionner** les produits achetés et enregistrer ce qui a été payé aux boutiques.
+8. **Livrer** : l'agent remet les kits, encaisse le **relicat**, le client **signe** le bon de livraison.
+9. **Émettre la facture** de la livraison (voir chapitre 6 pour le lien avec la facture normalisée électronique).
+10. **Clôturer** : le bénéfice réel de la commande est calculé avec les frais de logistique.
+11. **En fin de période** (mensuelle par défaut) : éditer le **bordereau**, qui liste les factures de la période.
 
 ### 4.3 États d'une commande
 
-| État | Signification | Passage suivant |
-| --- | --- | --- |
-| Brouillon | Saisie en cours | Proforma émise |
-| Proforma émise | Devis remis au client | Avance reçue |
-| Avance reçue | Avance encaissée (totale ou partielle selon le paramètre) ; les kits peuvent être livrés | Livrée |
-| Livrée | Kits remis, bon de livraison signé | Soldée |
-| Soldée | Relicat encaissé | Clôturée |
-| Clôturée | Frais saisis, bénéfice réel calculé | (fin) |
-| Annulée | Depuis tout état avant « Livrée » ; l'avance est remboursée ou conservée selon la décision | (fin) |
+| État           | Signification                                                                              | Passage suivant |
+| -------------- | ------------------------------------------------------------------------------------------ | --------------- |
+| Brouillon      | Saisie en cours                                                                            | Proforma émise  |
+| Proforma émise | Devis remis au client                                                                      | Avance reçue    |
+| Avance reçue   | Avance encaissée (totale ou partielle selon le paramètre) ; les kits peuvent être livrés   | Livrée          |
+| Livrée         | Kits remis, bon de livraison signé                                                         | Soldée          |
+| Soldée         | Relicat encaissé                                                                           | Clôturée        |
+| Clôturée       | Frais saisis, bénéfice réel calculé                                                        | (fin)           |
+| Annulée        | Depuis tout état avant « Livrée » ; l'avance est remboursée ou conservée selon la décision | (fin)           |
 
 Les achats aux boutiques et le stock se suivent à part, dans les menus **Achats** et **Stock** : envoyer ou recevoir un bon de commande ne fait plus avancer les commandes (les anciennes étapes « Commandée » et « Reçue » n'existent plus ; les commandes qui s'y trouvaient sont revenues à « Avance reçue »).
 
@@ -208,7 +208,7 @@ immuables) : à utiliser dans une base réservée aux démonstrations.
   générée peut être modifiée, reportée ou sautée (semaine sans livraison) avec le droit adéquat, et c'est tracé.
 - Le formulaire de la fiche client dit en une phrase ce qu'il va faire (« Chaque semaine, à partir du 4 nov. 2026, ce client
   recevra 3 kits « Kit TPE », avec une avance de 200 000 F par livraison, sans date de fin »). L'**arrêt** est un seul choix :
-  *jamais* (jusqu'à ce que le bureau l'arrête), *à une date* ou *après un nombre fixé de livraisons*. Les erreurs s'affichent
+  _jamais_ (jusqu'à ce que le bureau l'arrête), _à une date_ ou _après un nombre fixé de livraisons_. Les erreurs s'affichent
   sous le champ concerné, en français ou en anglais.
 - Modifier la livraison automatique ne change que les **commandes à venir**.
 - **Création en lot par sous-préfecture** (écran « Nouvelle commande », onglet **Toute une sous-préfecture**) : on choisit la sous-préfecture (le nombre de
@@ -248,7 +248,7 @@ immuables) : à utiliser dans une base réservée aux démonstrations.
   comme le formulaire de la commande ; une commande dont tous les kits sont sortis passe d'elle-même à « Livrée ». Une livraison en échec
   n'arrête pas les autres et est comptée ; renvoyer le même lot ne livre rien deux fois ; 60 livraisons au plus à la fois. La signature et
   l'encaissement du solde restent sur la page de la commande. Réservé au bureau.
-Les **factures restent générées individuellement**.
+  Les **factures restent générées individuellement**.
 - Total, avance due, avances reçues, relicat dû : toujours visibles.
 
 ### 5.6 Paiements et encaissements
@@ -304,6 +304,10 @@ Les **factures restent générées individuellement**.
 - Enregistrement de la réception (complète ou partielle) et des écarts.
 - **Paiements aux boutiques** : les avances clients couvrent une part des achats. La part affectée à chaque boutique
   se calcule au prorata du prix d'achat (méthode du classeur), et le **solde dû** reste visible.
+  Sur un bon de commande, le **total payé ne peut pas dépasser le total à payer, avance incluse** (le prévu tant que tout n'est pas reçu, la
+  valeur reçue ensuite) ; l'écran montre le déjà payé et le reste à payer. Chaque paiement peut porter la **facture de la boutique**
+  (PDF ou photo, facultative à l'enregistrement, à ajouter ensuite depuis la ligne du paiement ; ajoutée une seule fois, jamais remplacée) :
+  un paiement sans facture est signalé « Facture manquante », et chaque ouverture d'une facture est tracée.
 - Le prix d'achat réel payé peut différer du prix théorique : c'est le réel qui sert au bénéfice réel.
 
 #### Conditionnement, stock et produits fabriqués
@@ -334,7 +338,7 @@ unités. Règles (document de conception `docs/superpowers/specs/2026-11-15-stoc
   conditionnements entiers, sans commande client derrière ; il suit le même circuit (brouillon, envoyé, reçu, payé à la boutique) et
   tout ce qui est reçu entre en stock.
 - **Produits fabriqués** : un produit peut être **composé d'autres produits** (fiche produit > Composition, un seul niveau, quantité
-- **Acheté tout fait ou fabriqué** : sur un produit composé, la case « S'achète tout fait à la boutique » décide de ce qui figure sur le bon de commande fournisseur. Cochée, c'est le produit lui-même (à son prix d'achat et dans sa boutique habituelle) ; la composition n'est qu'une information, et le produit se commande comme un produit simple (achat, stock). Décochée (par défaut), c'est un produit fabriqué : ses composants figurent sur le bon et son prix d'achat est la somme des composants.
+- **Un produit composé ne figure jamais sur un bon de commande fournisseur** : ce sont ses composants qui sont achetés, et son prix d'achat est la somme de ses composants **plus sa main-d'œuvre et ses coûts divers** (transport, emballage… : montants saisis à la main sur la fiche (« coûts divers ou de production » : ils majorent le prix d'achat), par unité fabriquée ; ce n'est pas un achat à une boutique, il n'apparaît pas sur les bons de commande et n'entre pas dans les achats réels de la synthèse). Les quantités de composants peuvent être saisies en fraction (`1/15`). Il suffit qu'il ait au moins un composant enregistré (bouton « Enregistrer la composition »).
   décimale possible). On n'achète pas le produit fabriqué mais ses **composants** ; son prix d'achat est la somme des prix de ses
   composants. Le produit fabriqué est produit à la demande ; la main-d'œuvre n'est pas comptée. Limite connue : dans la synthèse par
   boutique du tableau de bord, les lignes de produits fabriqués restent dans la ligne « — ».
@@ -480,14 +484,14 @@ exports et à la synthèse PDF. Un agent de terrain ne le voit pas.
 Chaque document est généré en **PDF** (dompdf), **numéroté** automatiquement, **archivé** (stockage privé, jamais public) et rattaché à son objet. Le reçu garde le numéro de son paiement et le bon de commande sa référence ; les autres ont leur propre suite (`PRO-2026-0001`, `BL-…`, `FAC-…`, `BOR-…`), au préfixe réglable. Un seul document valide existe par objet et par type : on l'annule (motif obligatoire) et on peut le remplacer en une étape, le nouveau pointant vers l'ancien. Sa langue
 est choisie à la génération (`playbook/06`, I18N-14). Il porte l'identité de l'entreprise et reste en thème clair.
 
-| Document | Émetteur vers destinataire | Contenu principal | Signature |
-| --- | --- | --- | --- |
-| **Proforma** | Entreprise vers client | Même feuille que la facture : produits ligne par ligne, avance à verser, reste à payer à la livraison, somme en lettres, rapprochement avec l'ancienne dette, validité | Caissier, magasinier et responsable TPE |
-| **Reçu** | Entreprise vers client | Montant encaissé, motif (avance ou relicat), mode, solde restant | Agent |
-| **Bon de commande** | Entreprise vers boutique | Produits et quantités à fournir, semaine, conditions | Responsable |
-| **Bon de livraison** | Entreprise vers client | Kits remis, quantités, relicat encaissé | Client et agent |
-| **Facture** | Entreprise vers client | Produits livrés ligne par ligne (unité, quantité, prix unitaire, montant), net à payer, avance, reste à payer, somme en lettres, rapprochement avec l'ancienne dette, contrôle avant sortie, numéro de facture normalisée si applicable | Caissier, magasinier et responsable TPE (cases à la main) |
-| **Bordereau** | Entreprise (interne, comptable) | Liste des **factures d'une période** : numéro, date, client, montant, réglé, reste ; totaux | Responsable |
+| Document             | Émetteur vers destinataire      | Contenu principal                                                                                                                                                                                                                       | Signature                                                 |
+| -------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| **Proforma**         | Entreprise vers client          | Même feuille que la facture : produits ligne par ligne, avance à verser, reste à payer à la livraison, somme en lettres, rapprochement avec l'ancienne dette, validité                                                                  | Caissier, magasinier et responsable TPE                   |
+| **Reçu**             | Entreprise vers client          | Montant encaissé, motif (avance ou relicat), mode, solde restant                                                                                                                                                                        | Agent                                                     |
+| **Bon de commande**  | Entreprise vers boutique        | Produits et quantités à fournir, semaine, conditions                                                                                                                                                                                    | Responsable                                               |
+| **Bon de livraison** | Entreprise vers client          | Kits remis, quantités, relicat encaissé                                                                                                                                                                                                 | Client et agent                                           |
+| **Facture**          | Entreprise vers client          | Produits livrés ligne par ligne (unité, quantité, prix unitaire, montant), net à payer, avance, reste à payer, somme en lettres, rapprochement avec l'ancienne dette, contrôle avant sortie, numéro de facture normalisée si applicable | Caissier, magasinier et responsable TPE (cases à la main) |
+| **Bordereau**        | Entreprise (interne, comptable) | Liste des **factures d'une période** : numéro, date, client, montant, réglé, reste ; totaux                                                                                                                                             | Responsable                                               |
 
 **Présentation de la facture et de la proforma** (une seule feuille, modèle fourni par le responsable). De haut en bas : le titre du projet et la liste des
 sous-préfectures (réglages « Titre du projet (factures et proformas) » et sous-préfectures actives), le bandeau « Facture » avec la catégorie des
@@ -539,27 +543,27 @@ Règles communes :
 Tout ce qui suit se règle dans un écran de paramètres réservé au responsable. Les valeurs initiales sont celles du
 classeur.
 
-| Paramètre | Valeur initiale | Remarque |
-| --- | --- | --- |
-| Kits par client et par livraison | 3 | Modifiable par client (livraison automatique) et par commande |
-| Avance par cycle | 200 000 FCFA | Modifiable par client et par commande |
-| Périodicité de l'avance | Hebdomadaire | Hebdomadaire, quinzaine, mensuelle, autre |
-| Périodicité des livraisons | Hebdomadaire | Idem |
-| Génération automatique des commandes | Activée | Une commande par cycle et par fourniture active |
-| Période du bordereau | Mensuelle | Hebdomadaire, mensuelle, autre |
-| Facture normalisée électronique | À confirmer | Non requise, requise (numéro saisi) ou raccordée |
-| Avance avant livraison | Obligatoire | Peut devenir facultative |
-| Plafond de clients | 0 (aucune limite) | Facultatif ; avertissement, jamais de blocage |
-| Sous-préfectures | 5 | Liste extensible, avec agents affectés |
-| Modes de paiement | Espèces, Wave, Orange Money, Moov Money, MTN Mobile Money, virement | Liste libre |
-| Types de frais | Transport, imprévu, autre | Liste libre |
-| Types de documents administratifs | Registre de commerce, FNE, identité | Requises ou non, par objet |
-| Numérotation des documents | Préfixe, année, séquence | Par type de document |
-| Règle de répartition des frais | Au prorata des kits | Autres règles possibles |
-| Monnaie | FCFA | Sans décimale |
-| Langue par défaut | Français | Français ou anglais |
-| Jour de début de semaine | Lundi | |
-| Identité de l'entreprise | À saisir | Nom, adresse, logo, mentions légales |
+| Paramètre                            | Valeur initiale                                                     | Remarque                                                      |
+| ------------------------------------ | ------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Kits par client et par livraison     | 3                                                                   | Modifiable par client (livraison automatique) et par commande |
+| Avance par cycle                     | 200 000 FCFA                                                        | Modifiable par client et par commande                         |
+| Périodicité de l'avance              | Hebdomadaire                                                        | Hebdomadaire, quinzaine, mensuelle, autre                     |
+| Périodicité des livraisons           | Hebdomadaire                                                        | Idem                                                          |
+| Génération automatique des commandes | Activée                                                             | Une commande par cycle et par fourniture active               |
+| Période du bordereau                 | Mensuelle                                                           | Hebdomadaire, mensuelle, autre                                |
+| Facture normalisée électronique      | À confirmer                                                         | Non requise, requise (numéro saisi) ou raccordée              |
+| Avance avant livraison               | Obligatoire                                                         | Peut devenir facultative                                      |
+| Plafond de clients                   | 0 (aucune limite)                                                   | Facultatif ; avertissement, jamais de blocage                 |
+| Sous-préfectures                     | 5                                                                   | Liste extensible, avec agents affectés                        |
+| Modes de paiement                    | Espèces, Wave, Orange Money, Moov Money, MTN Mobile Money, virement | Liste libre                                                   |
+| Types de frais                       | Transport, imprévu, autre                                           | Liste libre                                                   |
+| Types de documents administratifs    | Registre de commerce, FNE, identité                                 | Requises ou non, par objet                                    |
+| Numérotation des documents           | Préfixe, année, séquence                                            | Par type de document                                          |
+| Règle de répartition des frais       | Au prorata des kits                                                 | Autres règles possibles                                       |
+| Monnaie                              | FCFA                                                                | Sans décimale                                                 |
+| Langue par défaut                    | Français                                                            | Français ou anglais                                           |
+| Jour de début de semaine             | Lundi                                                               |                                                               |
+| Identité de l'entreprise             | À saisir                                                            | Nom, adresse, logo, mentions légales                          |
 
 Un paramètre modifié n'altère **jamais** les documents et commandes déjà émis.
 
@@ -625,43 +629,43 @@ Le produit répond au besoin lorsque :
 
 Un sujet à la fois (`playbook/01`, PRI-06), chacun avec ses tests écrits d'abord.
 
-| Étape | Contenu |
-| --- | --- |
-| 1 | Socle : désactiver l'inscription publique, rôles et droits, langues et thèmes, paramètres |
-| 2 | Sous-préfectures, boutiques, produits avec historique de prix, import des produits du classeur |
-| 3 | Kits (versions) et calculs achat, vente, bénéfice théorique |
-| 4 | Clients : formulaire, fiche, plafond, affectation des agents |
-| 5 | Livraison automatique, commandes générées et états, prix figés, journal de traçabilité |
-| 6 | Encaissements, reçus, avance et relicat |
-| 7 | Achats aux boutiques, réception, répartition de l'avance, solde dû |
-| 8 | Livraisons, signature, mode terrain |
-| 9 | Documents PDF et numérotation, factures, bordereau mensuel, champ FNE |
-| 10 | Frais de logistique et bénéfice réel |
-| 11 | Documents administratifs et alertes |
-| 12 | Tableau de bord, rapports, exports |
+| Étape | Contenu                                                                                        |
+| ----- | ---------------------------------------------------------------------------------------------- |
+| 1     | Socle : désactiver l'inscription publique, rôles et droits, langues et thèmes, paramètres      |
+| 2     | Sous-préfectures, boutiques, produits avec historique de prix, import des produits du classeur |
+| 3     | Kits (versions) et calculs achat, vente, bénéfice théorique                                    |
+| 4     | Clients : formulaire, fiche, plafond, affectation des agents                                   |
+| 5     | Livraison automatique, commandes générées et états, prix figés, journal de traçabilité         |
+| 6     | Encaissements, reçus, avance et relicat                                                        |
+| 7     | Achats aux boutiques, réception, répartition de l'avance, solde dû                             |
+| 8     | Livraisons, signature, mode terrain                                                            |
+| 9     | Documents PDF et numérotation, factures, bordereau mensuel, champ FNE                          |
+| 10    | Frais de logistique et bénéfice réel                                                           |
+| 11    | Documents administratifs et alertes                                                            |
+| 12    | Tableau de bord, rapports, exports                                                             |
 
 ## 13. Points à confirmer
 
-| N° | Question | Hypothèse retenue |
-| --- | --- | --- |
-| 1 | ~~Rythme de l'avance et des kits~~ **Tranché** : chaque semaine, 3 kits, avance de 200 000 F ; réglable. Reste à fixer : **combien de semaines** dure la fourniture d'un client (nombre fixe, date de fin, ou sans fin) ? | Sans fin tant que la fourniture est active ; une date de fin ou un nombre de cycles peut être saisi |
-| 2 | ~~Montant « 365 100 F »~~ **Tranché** : erreur de calcul de vos notes ; la référence est le classeur (vente de 3 kits : 336 600 F) | Sans objet |
-| 3 | ~~« Bordereau »~~ **Tranché** : liste des factures d'une période, mensuelle | Mensuel, période paramétrable |
-| 4 | « FNE » : en Côte d'Ivoire, c'est la **facture normalisée électronique** de la DGI, pas un numéro de création d'entreprise. Votre entreprise y est-elle soumise ? Quels sont ses numéros d'entreprise (registre de commerce, compte contribuable, identifiant unique) ? | Champ FNE sur la facture, émission sur la plateforme de la DGI ; documents d'entreprise selon la liste du chapitre 5.10 |
-| 5 | Le prix de vente d'un kit est-il la somme des lignes ou un prix fixé ? | Fixé par ligne comme dans le classeur, avec calcul de contrôle |
-| 6 | Profils et droits (chapitre 3) conviennent-ils ? L'employé voit-il les bénéfices ? | Non par défaut |
-| 7 | Les agents travaillent-ils sans réseau ? | Non, connexion requise |
-| 8 | Référence obligatoire pour un paiement non espèces ? Remboursement d'une avance en cas d'annulation ? | Référence obligatoire ; décision au cas par cas |
-| 9 | Les clients du plafond (56, puis 58) : blocage ou simple avertissement ? | Décidé : aucune limite par défaut ; un plafond facultatif ne fait qu'avertir |
-| 10 | Modèles de documents existants, logo et mentions légales à reprendre ? | Modèle simple à valider |
-| 11 | Briques logicielles à ajouter (génération de PDF, signature à l'écran, stockage des fichiers, base de production) ? | Décision du responsable avant toute installation |
-| 12 | Répartition des frais de transport : au prorata des kits, ou par livraison ? | Au prorata des kits |
+| N°  | Question                                                                                                                                                                                                                                                                | Hypothèse retenue                                                                                                       |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 1   | ~~Rythme de l'avance et des kits~~ **Tranché** : chaque semaine, 3 kits, avance de 200 000 F ; réglable. Reste à fixer : **combien de semaines** dure la fourniture d'un client (nombre fixe, date de fin, ou sans fin) ?                                               | Sans fin tant que la fourniture est active ; une date de fin ou un nombre de cycles peut être saisi                     |
+| 2   | ~~Montant « 365 100 F »~~ **Tranché** : erreur de calcul de vos notes ; la référence est le classeur (vente de 3 kits : 336 600 F)                                                                                                                                      | Sans objet                                                                                                              |
+| 3   | ~~« Bordereau »~~ **Tranché** : liste des factures d'une période, mensuelle                                                                                                                                                                                             | Mensuel, période paramétrable                                                                                           |
+| 4   | « FNE » : en Côte d'Ivoire, c'est la **facture normalisée électronique** de la DGI, pas un numéro de création d'entreprise. Votre entreprise y est-elle soumise ? Quels sont ses numéros d'entreprise (registre de commerce, compte contribuable, identifiant unique) ? | Champ FNE sur la facture, émission sur la plateforme de la DGI ; documents d'entreprise selon la liste du chapitre 5.10 |
+| 5   | Le prix de vente d'un kit est-il la somme des lignes ou un prix fixé ?                                                                                                                                                                                                  | Fixé par ligne comme dans le classeur, avec calcul de contrôle                                                          |
+| 6   | Profils et droits (chapitre 3) conviennent-ils ? L'employé voit-il les bénéfices ?                                                                                                                                                                                      | Non par défaut                                                                                                          |
+| 7   | Les agents travaillent-ils sans réseau ?                                                                                                                                                                                                                                | Non, connexion requise                                                                                                  |
+| 8   | Référence obligatoire pour un paiement non espèces ? Remboursement d'une avance en cas d'annulation ?                                                                                                                                                                   | Référence obligatoire ; décision au cas par cas                                                                         |
+| 9   | Les clients du plafond (56, puis 58) : blocage ou simple avertissement ?                                                                                                                                                                                                | Décidé : aucune limite par défaut ; un plafond facultatif ne fait qu'avertir                                            |
+| 10  | Modèles de documents existants, logo et mentions légales à reprendre ?                                                                                                                                                                                                  | Modèle simple à valider                                                                                                 |
+| 11  | Briques logicielles à ajouter (génération de PDF, signature à l'écran, stockage des fichiers, base de production) ?                                                                                                                                                     | Décision du responsable avant toute installation                                                                        |
+| 12  | Répartition des frais de transport : au prorata des kits, ou par livraison ?                                                                                                                                                                                            | Au prorata des kits                                                                                                     |
 
 **Choisir un client dans une longue liste.** Le formulaire de commande ne charge que les vingt premiers clients : ce que vous tapez est cherché sur le serveur, sans tenir compte des accents ni des majuscules (nom, référence, téléphone, numéro commercial), parmi les clients actifs que votre profil peut voir (un profil limité aux zones ne voit que ceux de ses zones). La liste reste rapide quelle que soit la taille du fichier clients.
 
 **Tri des listes.** Les listes se trient sur toute leur longueur, dans les deux sens : un clic sur l'en-tête d'une colonne trie par ordre croissant, le suivant par ordre décroissant (clients, commandes, paiements, produits, livraisons, avances en retard, achats). Les listes en cartes (documents, frais, caisse) ont une liste « Trier par ». Le tri est dans l'adresse de la page, revient avec les filtres, et les exports (Excel, CSV, PDF) suivent le même ordre. Seules les colonnes prévues sont acceptées.
 
-**Textes légaux.** Trois pages publiques, liées depuis la page de connexion et l'accueil (le pied du menu affiche à la place la version de l'application et sa date, écrites dans `config/app.php`) : *Mentions légales*, *Politique de confidentialité* et *Conditions d'utilisation* (`/legal/...`, en français et en anglais). Elles sont écrites d'après ce que l'application fait réellement : les données enregistrées, les journaux, les cookies, la sécurité, et les durées de conservation (journal d'accès, session, sauvegardes, copies du journal) sont lues dans les réglages que le code applique, elles ne peuvent donc pas diverger. L'identité de l'entreprise vient de la page « Mon entreprise » ; l'hébergeur, le prestataire d'e-mails, le pays, la loi et l'autorité de protection des données se règlent dans le fichier `.env` (`LEGAL_*`). Une information manquante s'affiche « [à compléter] » et bloque un serveur de production, tout comme l'absence de relecture par un juriste (`LEGAL_REVIEWED_VERSION`). **Ces textes sont des brouillons, pas un avis juridique : un juriste doit les relire avant l'usage réel.**
+**Textes légaux.** Trois pages publiques, liées depuis la page de connexion et l'accueil (le pied du menu affiche à la place la version de l'application et sa date, écrites dans `config/app.php`) : _Mentions légales_, _Politique de confidentialité_ et _Conditions d'utilisation_ (`/legal/...`, en français et en anglais). Elles sont écrites d'après ce que l'application fait réellement : les données enregistrées, les journaux, les cookies, la sécurité, et les durées de conservation (journal d'accès, session, sauvegardes, copies du journal) sont lues dans les réglages que le code applique, elles ne peuvent donc pas diverger. L'identité de l'entreprise vient de la page « Mon entreprise » ; l'hébergeur, le prestataire d'e-mails, le pays, la loi et l'autorité de protection des données se règlent dans le fichier `.env` (`LEGAL_*`). Une information manquante s'affiche « [à compléter] » et bloque un serveur de production, tout comme l'absence de relecture par un juriste (`LEGAL_REVIEWED_VERSION`). **Ces textes sont des brouillons, pas un avis juridique : un juriste doit les relire avant l'usage réel.**
 
 **Santé du système.** Une page réservée au propriétaire (menu Administration) dit en un coup d'œil si le système est digne de confiance : la dernière sauvegarde (et si elle est gardée hors du serveur), les tâches automatiques (le planificateur laisse un signe chaque minute), la file d'attente (tâches en échec ou bloquées), la dernière vérification du journal d'audit, les mises à jour de la base non exécutées, les réglages dangereux, l'espace disque et l'envoi des e-mails. Chaque point est « bon », « à surveiller » ou « à corriger », avec ce qu'il faut faire. Elle ne modifie rien et n'affiche jamais un mot de passe.
 

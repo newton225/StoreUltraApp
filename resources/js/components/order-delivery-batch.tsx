@@ -18,6 +18,7 @@ type ReadyOrder = {
     remaining: number;
     /** How many kits the goods available allow to deliver now. */
     max_kits: number;
+    short_products: string[];
     receiver: string | null;
 };
 type Zone = { id: number; name: string; orders: ReadyOrder[] };
@@ -350,6 +351,10 @@ export default function OrderDeliveryBatch({
                                                                     'orders.deliver_batch.stock_over',
                                                                     {
                                                                         max: order.max_kits,
+                                                                        products:
+                                                                            order.short_products.join(
+                                                                                ', ',
+                                                                            ),
                                                                     },
                                                                 )}
                                                             </p>

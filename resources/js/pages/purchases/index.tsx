@@ -30,6 +30,8 @@ type Purchase = {
     zone: string | null;
     expected_total: number;
     actual_total: number;
+    amount_due: number;
+    net_paid: number;
 };
 
 type Paginated = { data: Purchase[]; total: number };
@@ -49,6 +51,8 @@ type Props = {
     shops: { id: number; name: string }[];
     pending_lines: number;
     unassigned_lines: number;
+    /** Purchase orders of the week (all filters of the list aside): tells "all bought" from "nothing to buy". */
+    week_purchase_orders: number;
     summary: {
         advances: number;
         shops: {
@@ -78,6 +82,7 @@ export default function PurchasesIndex({
     statuses,
     shops,
     pending_lines: pendingLines,
+    week_purchase_orders: weekPurchaseOrders,
     unassigned_lines: unassignedLines,
     summary,
     accounts,
@@ -181,7 +186,9 @@ export default function PurchasesIndex({
                             ? t('purchases.generate.pending', {
                                   count: pendingLines,
                               })
-                            : t('purchases.generate.nothing_pending')}
+                            : weekPurchaseOrders > 0
+                              ? t('purchases.generate.nothing_pending')
+                              : t('purchases.generate.nothing_to_buy')}
                         {unassignedLines > 0 && (
                             <span className="block text-destructive">
                                 {t('purchases.generate.unassigned', {
@@ -321,6 +328,12 @@ export default function PurchasesIndex({
                                         >
                                             {t('purchases.columns.actual')}
                                         </SortHeader>
+                                        <th className="px-4 py-2 text-right font-medium">
+                                            {t('purchases.columns.paid')}
+                                        </th>
+                                        <th className="px-4 py-2 text-right font-medium">
+                                            {t('purchases.columns.remaining')}
+                                        </th>
                                         <th className="px-4 py-2 font-medium">
                                             {t('purchases.columns.next')}
                                         </th>
@@ -367,6 +380,21 @@ export default function PurchasesIndex({
                                             </td>
                                             <td className="px-4 py-2 text-right">
                                                 {money(purchase.actual_total)}
+                                            </td>
+                                            <td className="px-4 py-2 text-right">
+                                                {money(purchase.net_paid)}
+                                            </td>
+                                            <td className="px-4 py-2 text-right">
+                                                {purchase.status === 'draft' ||
+                                                purchase.status === 'cancelled'
+                                                    ? ''
+                                                    : money(
+                                                          Math.max(
+                                                              0,
+                                                              purchase.amount_due -
+                                                                  purchase.net_paid,
+                                                          ),
+                                                      )}
                                             </td>
                                             <td className="px-4 py-2">
                                                 {t(

@@ -33,7 +33,10 @@ type Props = {
     prices: Price[];
     components: ComponentLine[];
     componentOptions: ComponentOption[];
-    isComponent: boolean;
+    usedIn: string[];
+    isManufactured: boolean;
+    laborCost: number;
+    otherCost: number;
     today: string;
 };
 
@@ -43,7 +46,10 @@ export default function EditProduct({
     prices,
     components,
     componentOptions,
-    isComponent,
+    usedIn,
+    isManufactured,
+    laborCost,
+    otherCost,
     today,
 }: Props) {
     const { t } = useTranslation();
@@ -101,8 +107,9 @@ export default function EditProduct({
                         productId={product.id}
                         components={components}
                         options={componentOptions}
-                        isComponent={isComponent}
-                        boughtWhole={product.bought_whole}
+                        usedIn={usedIn}
+                        laborCost={laborCost}
+                        otherCost={otherCost}
                     />
                 </section>
 
@@ -150,7 +157,11 @@ export default function EditProduct({
                                                 {date(price.effective_from)}
                                             </td>
                                             <td className="px-4 py-2 text-right">
-                                                {money(price.purchase_price)}
+                                                {isManufactured
+                                                    ? ''
+                                                    : money(
+                                                          price.purchase_price,
+                                                      )}
                                             </td>
                                             <td className="px-4 py-2 text-right">
                                                 {price.sale_price !== null

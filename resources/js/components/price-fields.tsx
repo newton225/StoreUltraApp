@@ -8,6 +8,8 @@ type Props = {
     today: string;
     /** A first price starts today: the date is not asked, only a later price needs one. */
     hideDate?: boolean;
+    /** A manufactured product has no purchase price of its own: it is the sum of its components. */
+    hidePurchase?: boolean;
     errors: Record<string, string | undefined>;
 };
 
@@ -15,26 +17,33 @@ export default function PriceFields({
     today,
     errors,
     hideDate = false,
+    hidePurchase = false,
 }: Props) {
     const { t } = useTranslation();
-    const span = hideDate ? 'md:col-span-3' : 'md:col-span-2';
+    const span = hidePurchase
+        ? 'md:col-span-6'
+        : hideDate
+          ? 'md:col-span-3'
+          : 'md:col-span-2';
 
     return (
         <>
-            <div className={`grid gap-2 ${span}`}>
-                <Label htmlFor="purchase_price">
-                    {t('catalog.products.form.purchase_price')}
-                </Label>
-                <Input
-                    id="purchase_price"
-                    name="purchase_price"
-                    type="number"
-                    min={0}
-                    step="any"
-                    required
-                />
-                <InputError message={errors.purchase_price} />
-            </div>
+            {!hidePurchase && (
+                <div className={`grid gap-2 ${span}`}>
+                    <Label htmlFor="purchase_price">
+                        {t('catalog.products.form.purchase_price')}
+                    </Label>
+                    <Input
+                        id="purchase_price"
+                        name="purchase_price"
+                        type="number"
+                        min={0}
+                        step="any"
+                        required
+                    />
+                    <InputError message={errors.purchase_price} />
+                </div>
+            )}
 
             <div className={`grid gap-2 ${span}`}>
                 <Label htmlFor="sale_price">

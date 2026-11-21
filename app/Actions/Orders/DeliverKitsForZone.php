@@ -29,7 +29,7 @@ class DeliverKitsForZone
     /**
      * The zones that have orders ready to be delivered, with those orders, the kits left and who usually receives.
      *
-     * @return list<array{id: int, name: string, orders: list<array{id: int, client: string, reference: string|null, remaining: int, max_kits: int, receiver: string|null}>}>
+     * @return list<array{id: int, name: string, orders: list<array{id: int, client: string, reference: string|null, remaining: int, max_kits: int, short_products: list<string>, receiver: string|null}>}>
      */
     public function zones(User $user): array
     {
@@ -42,6 +42,7 @@ class DeliverKitsForZone
                 'reference' => $order->reference,
                 'remaining' => $order->remainingKits(),
                 'max_kits' => $this->stock->maxKits($order),
+                'short_products' => $this->stock->shortProducts($order),
                 'receiver' => DeliveryReceiver::for($order->client_id),
             ];
         }

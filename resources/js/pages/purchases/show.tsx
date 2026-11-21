@@ -11,11 +11,18 @@ import {
     download,
     store as storeDocument,
 } from '@/actions/App/Http/Controllers/DocumentController';
-import { store as storeShopPayment } from '@/actions/App/Http/Controllers/ShopPaymentController';
+import {
+    attachInvoice,
+    invoice as openInvoice,
+    store as storeShopPayment,
+} from '@/actions/App/Http/Controllers/ShopPaymentController';
+import { FieldLabel } from '@/components/field-label';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import SelectField from '@/components/select-field';
 import ConfirmAction from '@/components/confirm-action';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useFormat } from '@/hooks/use-format';
@@ -49,6 +56,10 @@ type Purchase = {
     expected_total: number;
     actual_total: number;
     orders_count: number;
+    /** What the shop is owed for this purchase order, advance included. */
+    amount_due: number;
+    /** What has really been paid on it (payments minus refunds). */
+    net_paid: number;
     items: Item[];
     payments: {
         id: number;
@@ -58,6 +69,7 @@ type Purchase = {
         reference: string | null;
         paid_on: string;
         payer: string | null;
+        has_invoice: boolean;
     }[];
     can_send: boolean;
     can_cancel: boolean;
@@ -93,6 +105,9 @@ export default function ShowPurchase({ purchase, methods, today }: Props) {
     );
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [methodId, setMethodId] = useState('');
+    const [paymentKind, setPaymentKind] = useState('payment');
+    const [amount, setAmount] = useState('');
+    const remaining = Math.max(0, purchase.amount_due - purchase.net_paid);
 
     setLayoutProps({
         breadcrumbs: [
@@ -421,6 +436,25 @@ export default function ShowPurchase({ purchase, methods, today }: Props) {
                             </dt>
                             <dd>{money(purchase.actual_total)}</dd>
                         </div>
+                        <div>
+                            <dt className="text-muted-foreground">
+                                {t('purchases.show.net_paid')}
+                            </dt>
+                            <dd>{money(purchase.net_paid)}</dd>
+                        </div>
+                        <div>
+                            <dt className="text-muted-foreground">
+                                {t('purchases.show.remaining_to_pay')}
+                            </dt>
+                            <dd className="font-medium">
+                                {money(
+                                    Math.max(
+                                        0,
+                                        purchase.amount_due - purchase.net_paid,
+                                    ),
+                                )}
+                            </dd>
+                        </div>
                     </dl>
                 </section>
 
@@ -450,6 +484,76 @@ export default function ShowPurchase({ purchase, methods, today }: Props) {
                                         {payment.kind === 'refund' && '−'}
                                         {money(payment.amount)}
                                     </span>
+                                    {canPayShop && (
+                                        <div className="flex w-full flex-wrap items-center gap-2">
+                                            {payment.has_invoice ? (
+                                                <a
+                                                    href={openInvoice.url(
+                                                        payment.id,
+                                                    )}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="text-sm underline underline-offset-4"
+                                                >
+                                                    {t(
+                                                        'purchases.invoice.view',
+                                                    )}
+                                                </a>
+                                            ) : (
+                                                <>
+                                                    <Badge variant="warning">
+                                                        {t(
+                                                            'purchases.invoice.missing',
+                                                        )}
+                                                    </Badge>
+                                                    <Form
+                                                        {...attachInvoice.form(
+                                                            payment.id,
+                                                        )}
+                                                        options={{
+                                                            preserveScroll: true,
+                                                        }}
+                                                        className="flex flex-wrap items-center gap-2"
+                                                    >
+                                                        {({
+                                                            processing,
+                                                            errors: invoiceErrors,
+                                                        }) => (
+                                                            <>
+                                                                <Input
+                                                                    name="invoice"
+                                                                    type="file"
+                                                                    accept=".pdf,.jpg,.jpeg,.png"
+                                                                    required
+                                                                    aria-label={t(
+                                                                        'purchases.payment.invoice',
+                                                                    )}
+                                                                    className="h-8 w-auto max-w-64"
+                                                                />
+                                                                <Button
+                                                                    type="submit"
+                                                                    size="sm"
+                                                                    variant="outline"
+                                                                    disabled={
+                                                                        processing
+                                                                    }
+                                                                >
+                                                                    {t(
+                                                                        'purchases.invoice.add',
+                                                                    )}
+                                                                </Button>
+                                                                <InputError
+                                                                    message={
+                                                                        invoiceErrors.invoice
+                                                                    }
+                                                                />
+                                                            </>
+                                                        )}
+                                                    </Form>
+                                                </>
+                                            )}
+                                        </div>
+                                    )}
                                 </li>
                             ))}
                         </ul>
@@ -460,6 +564,7 @@ export default function ShowPurchase({ purchase, methods, today }: Props) {
                             {...storeShopPayment.form(purchase.shop.id)}
                             options={{ preserveScroll: true }}
                             resetOnSuccess
+                            onSuccess={() => setAmount('')}
                             className="space-y-4 rounded-lg border border-border p-4"
                         >
                             {({ processing, errors: formErrors }) => {
@@ -490,6 +595,7 @@ export default function ShowPurchase({ purchase, methods, today }: Props) {
                                                     name="kind"
                                                     required
                                                     defaultValue="payment"
+                                                    onChange={setPaymentKind}
                                                     options={[
                                                         {
                                                             value: 'payment',
@@ -515,13 +621,57 @@ export default function ShowPurchase({ purchase, methods, today }: Props) {
                                                         'purchases.payment.amount',
                                                     )}
                                                 </Label>
-                                                <Input
-                                                    id="sp-amount"
-                                                    name="amount"
-                                                    type="number"
-                                                    min={1}
-                                                    required
-                                                />
+                                                <div className="flex gap-2">
+                                                    <Input
+                                                        id="sp-amount"
+                                                        className="min-w-0 flex-1"
+                                                        name="amount"
+                                                        type="number"
+                                                        min={1}
+                                                        required
+                                                        value={amount}
+                                                        onChange={(event) =>
+                                                            setAmount(
+                                                                event.target
+                                                                    .value,
+                                                            )
+                                                        }
+                                                    />
+                                                    {paymentKind ===
+                                                        'payment' &&
+                                                        remaining > 0 && (
+                                                            <Button
+                                                                type="button"
+                                                                variant="outline"
+                                                                size="sm"
+                                                                className="h-9 shrink-0 px-3"
+                                                                onClick={() =>
+                                                                    setAmount(
+                                                                        String(
+                                                                            remaining,
+                                                                        ),
+                                                                    )
+                                                                }
+                                                            >
+                                                                {t(
+                                                                    'purchases.payment.pay_remaining',
+                                                                )}
+                                                            </Button>
+                                                        )}
+                                                </div>
+                                                {paymentKind === 'payment' &&
+                                                    remaining > 0 && (
+                                                        <p className="text-xs text-muted-foreground">
+                                                            {t(
+                                                                'purchases.payment.remaining_hint',
+                                                                {
+                                                                    amount: money(
+                                                                        remaining,
+                                                                    ),
+                                                                },
+                                                            )}
+                                                        </p>
+                                                    )}
                                                 <InputError
                                                     message={formErr.amount}
                                                 />
@@ -581,6 +731,25 @@ export default function ShowPurchase({ purchase, methods, today }: Props) {
                                                     message={formErr.paid_on}
                                                 />
                                             </div>
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <FieldLabel
+                                                htmlFor="sp-invoice"
+                                                help={t(
+                                                    'purchases.payment.invoice_help',
+                                                )}
+                                            >
+                                                {t('purchases.payment.invoice')}
+                                            </FieldLabel>
+                                            <Input
+                                                id="sp-invoice"
+                                                name="invoice"
+                                                type="file"
+                                                accept=".pdf,.jpg,.jpeg,.png"
+                                            />
+                                            <InputError
+                                                message={formErr.invoice}
+                                            />
                                         </div>
                                         {needsReference && (
                                             <div className="grid gap-2">
